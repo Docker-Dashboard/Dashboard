@@ -1,5 +1,3 @@
 # Contributing
 
-If there is a language that doesn't exist or is out of date, then feel free to make a pull request that contains the updated language file
-
-Feel free to also make pull requests for better CSS code or more widgets!
+This project was made to be easily modifiable, if there are any changes you want, such as language support or more widgets, then feel free to make a pull request with the changes.
