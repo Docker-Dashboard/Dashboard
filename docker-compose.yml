@@ -1,6 +1,6 @@
 services:
   app:
-    image: node:26.13-alpine
+    image: node:26.14-alpine
     build: .
     container_name: dashboard
     ports:
