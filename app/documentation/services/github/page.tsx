@@ -1,5 +1,5 @@
 import { redirect } from "next/navigation";
 
 export default function Home() {
-  redirect("/documentation/services/github/releases")
+  redirect("/documentation/services/github/releases");
 }

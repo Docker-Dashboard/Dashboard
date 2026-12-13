@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { StatsData } from "@/app/site/components/stats-client";
+import { StatsData } from "@/app/web/components/stats-client";
 
 export async function stats(config: any, key: number) {
   console.log("Getting host stats");
@@ -11,16 +11,16 @@ export async function stats(config: any, key: number) {
       return;
     }
     return (
-        <div key={key} className="dashboardBoxStats">
-          <div className="dashboardBoxStatsInfo">
-            <div className="dashboardBoxStatsName">
-              <p>Stats</p>
-            </div>
+      <div key={key} className="dashboardBoxStats">
+        <div className="dashboardBoxStatsInfo">
+          <div className="dashboardBoxStatsName">
+            <p>Stats</p>
           </div>
-          <Suspense fallback={<p className="loadingText">Loading...</p>}>
-            <StatsData config={config} />
-          </Suspense>
         </div>
+        <Suspense fallback={<p className="loadingText">Loading...</p>}>
+          <StatsData config={config} />
+        </Suspense>
+      </div>
     );
   } catch (err) {
     console.error(err);

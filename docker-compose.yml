@@ -1,8 +1,0 @@
-services:
-  app:
-    image: node:26.14-alpine
-    build: .
-    container_name: dashboard
-    ports:
-      - 3000:3000
-    restart: unless-stopped

@@ -2,8 +2,6 @@ import Image from "next/image";
 import { Suspense } from "react";
 
 async function getGitHubReleases(apiKey, userAndRepo) {
-  // console.log(userAndRepo);
-  // return userAndRepo;
   const response = await fetch(
     `https://api.github.com/repos/${userAndRepo}/releases/latest`,
     {
@@ -14,7 +12,6 @@ async function getGitHubReleases(apiKey, userAndRepo) {
       },
     },
   );
-  console.log(response);
 
   if (!response.ok && response.status != 404) {
     throw `Api response error ${response.status}`;
@@ -32,17 +29,12 @@ async function getGitHubReleases(apiKey, userAndRepo) {
 
   const data = await response.json();
 
-  // console.log("Repo: " + userAndRepo);
   const out = {
     name: userAndRepo,
     version: data.name,
     released: data.published_at,
     url: data.html_url,
   };
-
-  // console.log("Version: " + data.name);
-  // console.log("Released: " + data.published_at);
-  // console.log("link: " + data.html_url);
   return out;
 }
 
@@ -50,7 +42,6 @@ async function gitHubData(apiKey, config) {
   try {
     const releases = [];
     let key = 1;
-    // console.log(config);
     if (config) {
       const order = Object.keys(config);
 

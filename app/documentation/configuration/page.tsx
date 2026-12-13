@@ -23,7 +23,8 @@ apps:
               </code>
             </pre>
           </div>
-          The config.configversion is what the code uses to know what version of the configuration file it is.
+          The config.configversion is what the code uses to know what version of
+          the configuration file it is.
           <div className="codeDiv">
             <pre>
               <code>
@@ -45,8 +46,14 @@ apps:
               </code>
             </pre>
           </div>
-          <p>The middle block can be replaced with left or right and there can be multiple widgets in each section.</p>
-          <p>Additional widgets can be added by adding more - widget blocks to the block sequence.</p>
+          <p>
+            The middle block can be replaced with left or right and there can be
+            multiple widgets in each section.
+          </p>
+          <p>
+            Additional widgets can be added by adding more - widget blocks to
+            the block sequence.
+          </p>
           <div className="codeDiv">
             <pre>
               <code>

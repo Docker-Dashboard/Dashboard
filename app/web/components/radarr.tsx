@@ -1,29 +1,35 @@
 import Image from "next/image";
 import { Suspense } from "react";
 
-async function radarrData(apiKey: string, ip: string, port: string, config: any) {
+async function radarrData(
+  apiKey: string,
+  ip: string,
+  port: string,
+  isHttp: string,
+  config: any,
+) {
   try {
-    const missing = await fetch(`http://${ip}:${port}/api/v3/wanted/missing`, {
-      method: "GET",
-      headers: {
-        "X-Api-Key": apiKey,
-        "Content-Type": "application/json",
-        Accept: "application/json",
+    const missing = await fetch(
+      `${isHttp}://${ip}:${port}/api/v3/wanted/missing`,
+      {
+        method: "GET",
+        headers: {
+          "X-Api-Key": apiKey,
+          Accept: "application/json",
+        },
       },
-    });
+    );
 
     if (!missing.ok) {
       throw `Api response error ${missing.status}`;
     }
 
     const missingData = await missing.json();
-    // console.log("Missing: ", missingData.totalRecords);
 
-    const queue = await fetch(`http://${ip}:${port}/api/v3/queue`, {
+    const queue = await fetch(`${isHttp}://${ip}:${port}/api/v3/queue`, {
       method: "GET",
       headers: {
         "X-Api-Key": apiKey,
-        "Content-Type": "application/json",
         Accept: "application/json",
       },
     });
@@ -33,13 +39,11 @@ async function radarrData(apiKey: string, ip: string, port: string, config: any)
     }
 
     const queueData = await queue.json();
-    // console.log("In queue: ", queueData.records.length);
 
-    const movie = await fetch(`http://${ip}:${port}/api/v3/movie`, {
+    const movie = await fetch(`${isHttp}://${ip}:${port}/api/v3/movie`, {
       method: "GET",
       headers: {
         "X-Api-Key": apiKey,
-        "Content-Type": "application/json",
         Accept: "application/json",
       },
     });
@@ -56,10 +60,6 @@ async function radarrData(apiKey: string, ip: string, port: string, config: any)
         movieCount += 1;
       }
     }
-    // console.log("Movie count: ", movieCount);
-
-    // console.log("Missing: ", missing.records.length);
-    // console.log(data.length);
 
     const missingConfig = config.includes("missing");
     const queueConfig = config.includes("queue");
@@ -68,9 +68,6 @@ async function radarrData(apiKey: string, ip: string, port: string, config: any)
 
     const dataOut = (
       <div className="dashboardDataRadarrContent">
-        {/* <p className="dashboardDataRadarr">
-          data recieved: {JSON.stringify(data)}
-        </p> */}
         {missingConfig ? (
           <p className="dashboardDataRadarr">
             Missing = {missingData.totalRecords}
@@ -99,20 +96,21 @@ async function radarrData(apiKey: string, ip: string, port: string, config: any)
   }
 }
 
-export async function radarrApi(apiKey: string, ip: string, port: string, config: any, key: number) {
+export async function radarrApi(config: any, key: number) {
   console.log("Sending api request to Radarr");
   try {
-    if (!apiKey || !ip || !port || !config || !key) {
+    if (!config.apikey || !config.ip || !config.config || !key) {
       console.log("invalid input data");
-      console.log(!apiKey);
-      console.log(!ip);
-      console.log(!port);
-      console.log(!config);
+      console.log(!config.apikey);
+      console.log(!config.ip);
+      console.log(!config.config);
       console.log(!key);
       return;
     }
+    const port = config.port ? config.port : "7878";
+    const isHttp = config?.https ? "https" : "http";
     return (
-      <a key={key} href={`http://${ip}:${port}`}>
+      <a key={key} href={`${isHttp}://${config.ip}:${port}`}>
         <div className="dashboardBoxRadarr">
           <div className="dashboardBoxRadarrInfo">
             <div className="dashboardBoxRadarrIcon">
@@ -129,7 +127,13 @@ export async function radarrApi(apiKey: string, ip: string, port: string, config
             </div>
           </div>
           <Suspense fallback={<p className="loadingText">Loading...</p>}>
-            {radarrData(apiKey, ip, port, config)}
+            {radarrData(
+              config.apiKey,
+              config.ip,
+              config.port,
+              isHttp,
+              config.config,
+            )}
           </Suspense>
         </div>
       </a>

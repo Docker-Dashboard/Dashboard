@@ -1,25 +1,30 @@
 import Image from "next/image";
 import { Suspense } from "react";
 
-async function seerrData(apiKey: string, ip: string, port: string, config: any) {
+async function seerrData(
+  apiKey: string,
+  ip: string,
+  port: string,
+  isHttp: string,
+  config: any,
+) {
   try {
-    const response = await fetch(`http://${ip}:${port}/api/v1/request/count`, {
-      method: "GET",
-      headers: {
-        "X-Api-Key": apiKey,
-        "Content-Type": "application/json",
-        Accept: "application/json",
+    const response = await fetch(
+      `${isHttp}://${ip}:${port}/api/v1/request/count`,
+      {
+        method: "GET",
+        headers: {
+          "X-Api-Key": apiKey,
+          Accept: "application/json",
+        },
       },
-    });
+    );
 
     if (!response.ok) {
       throw `Api response error ${response.status}`;
     }
 
-    // console.log("Raw server data: ", response);
     const data = await response.json();
-
-    // console.log(data);
 
     const total = config.includes("total");
     const movies = config.includes("movies");
@@ -72,20 +77,21 @@ async function seerrData(apiKey: string, ip: string, port: string, config: any) 
   }
 }
 
-export async function seerrApi(apiKey: string, ip: string, port: string, config: any, key: number) {
+export async function seerrApi(config: any, key: number) {
   console.log("Sending api request to Seerr");
   try {
-    if (!apiKey || !ip || !port || !config || !key) {
+    if (!config.apikey || !config.ip || !config.config || !key) {
       console.log("invalid input data");
-      console.log(!apiKey);
-      console.log(!ip);
-      console.log(!port);
-      console.log(!config);
+      console.log(!config.apiKey);
+      console.log(!config.ip);
+      console.log(!config.config);
       console.log(!key);
       return;
     }
+    const port = config.port ? config.port : "5055";
+    const isHttp = config?.https ? "https" : "http";
     return (
-      <a key={key} href={`http://${ip}:${port}/`}>
+      <a key={key} href={`${isHttp}://${config.ip}:${port}/`}>
         <div className="dashboardBoxSeerr">
           <div className="dashboardBoxSeerrInfo">
             <div className="dashboardBoxSeerrIcon">
@@ -102,7 +108,7 @@ export async function seerrApi(apiKey: string, ip: string, port: string, config:
             </div>
           </div>
           <Suspense fallback={<p className="loadingText">Loading...</p>}>
-            {seerrData(apiKey, ip, port, config)}
+            {seerrData(config.apikey, config.ip, port, isHttp, config.config)}
           </Suspense>
         </div>
       </a>

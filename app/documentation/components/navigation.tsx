@@ -5,8 +5,7 @@ export default function Navigation() {
         <a href="/site">Home</a>
         <a href="/documentation">Documentation</a>
         <a href="/documentation/configuration">Configuration</a>
-        <br>
-        </br>
+        <br></br>
         <a href="/documentation/services/all">Services</a>
         <div className="navBarServices">
           <a href="/documentation/services/github/releases">Github</a>
@@ -19,5 +18,5 @@ export default function Navigation() {
         </div>
       </div>
     </div>
-  )
+  );
 }

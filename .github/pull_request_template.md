@@ -1,11 +1,10 @@
 ---
 name: Pull request
 about: New feature
-title: ''
-labels: ''
+title: ""
+labels: ""
 assignees: THE-Ink-Master
-type: 
-
+type:
 ---
 
 **Describe additions**

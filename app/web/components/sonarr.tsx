@@ -1,48 +1,49 @@
 import Image from "next/image";
 import { Suspense } from "react";
 
-async function sonarrData(apiKey: string, ip: string, port: string, config: any) {
+async function sonarrData(
+  apiKey: string,
+  ip: string,
+  port: string,
+  isHttp: string,
+  config: any,
+) {
   try {
-    const missing = await fetch(`http://${ip}:${port}/api/v3/wanted/missing`, {
-      method: "GET",
-      headers: {
-        "X-Api-Key": apiKey,
-        "Content-Type": "application/json",
-        Accept: "application/json",
+    const missing = await fetch(
+      `${isHttp}://${ip}:${port}/api/v3/wanted/missing`,
+      {
+        method: "GET",
+        headers: {
+          "X-Api-Key": apiKey,
+          Accept: "application/json",
+        },
       },
-    });
+    );
 
     if (!missing.ok) {
       throw `Api response error ${missing.status}`;
     }
 
     const missingData = await missing.json();
-    // console.log(missingData);
-    // console.log("Missing: ", missingData.totalRecords);
 
-    const queue = await fetch(`http://${ip}:${port}/api/v3/queue`, {
+    const queue = await fetch(`${isHttp}://${ip}:${port}/api/v3/queue`, {
       method: "GET",
       headers: {
         "X-Api-Key": apiKey,
-        "Content-Type": "application/json",
         Accept: "application/json",
       },
     });
-    // console.log(queue);
 
     if (!queue.ok) {
       throw `Api response error ${queue.status}`;
     }
 
     const queueData = await queue.json();
-    // console.log(queueData);
-    // console.log("In queue: ", queueData.records.length);
 
-    const series = await fetch(`http://${ip}:${port}/api/v3/series`, {
+    const series = await fetch(`${isHttp}://${ip}:${port}/api/v3/series`, {
       method: "GET",
       headers: {
         "X-Api-Key": apiKey,
-        "Content-Type": "application/json",
         Accept: "application/json",
       },
     });
@@ -60,17 +61,17 @@ async function sonarrData(apiKey: string, ip: string, port: string, config: any)
     const dataOut = (
       <div className="dashboardDataSonarrContent">
         {missingConfig ? (
-          <p className="dashboardDataRadarr">
+          <p className="dashboardDataSonarr">
             Missing = {missingData.totalRecords}
           </p>
         ) : null}
         {queueConfig ? (
-          <p className="dashboardDataRadarr">
+          <p className="dashboardDataSonarr">
             Queued = {queueData.records.length}
           </p>
         ) : null}
         {totalConfig ? (
-          <p className="dashboardDataRadarr">Total = {seriesData.length}</p>
+          <p className="dashboardDataSonarr">Total = {seriesData.length}</p>
         ) : null}
       </div>
     );
@@ -84,20 +85,21 @@ async function sonarrData(apiKey: string, ip: string, port: string, config: any)
   }
 }
 
-export async function sonarrApi(apiKey: string, ip: string, port: string, config: any, key: number) {
+export async function sonarrApi(config: any, key: number) {
   console.log("Sending api request to Sonarr");
   try {
-    if (!apiKey || !ip || !port || !config || !key) {
+    if (!config.apikey || !config.ip || !config.config || !key) {
       console.log("invalid input data");
-      console.log(!apiKey);
-      console.log(!ip);
-      console.log(!port);
-      console.log(!config);
+      console.log(!config.apikey);
+      console.log(!config.ip);
+      console.log(!config.config);
       console.log(!key);
       return;
     }
+    const port = config.port ? config.port : "8989";
+    const isHttp = config?.https ? "https" : "http";
     return (
-      <a href={`http://${ip}:${port}`} key={key}>
+      <a href={`${isHttp}://${config.ip}:${port}`} key={key}>
         <div className="dashboardBoxSonarr">
           <div className="dashboardBoxSonarrInfo">
             <div className="dashboardBoxSonarrIcon">
@@ -114,7 +116,7 @@ export async function sonarrApi(apiKey: string, ip: string, port: string, config
             </div>
           </div>
           <Suspense fallback={<p className="loadingText">Loading...</p>}>
-            {sonarrData(apiKey, ip, port, config)}
+            {sonarrData(config.apiKey, config.ip, port, isHttp, config)}
           </Suspense>
         </div>
       </a>

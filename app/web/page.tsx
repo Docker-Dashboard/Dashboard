@@ -1,21 +1,27 @@
 import { Suspense } from "react";
 import { unstable_noStore } from "next/cache";
-import { readFile, writeFile, mkdir, access, constants } from "node:fs/promises";
+import {
+  readFile,
+  writeFile,
+  mkdir,
+  access,
+  constants,
+} from "node:fs/promises";
 import { join } from "node:path";
 import { parse } from "yaml";
-import TopBar from "@/app/components/dashboard"
-import { gitHubApi } from "@/app/site/components/github";
-import { jellyApi } from "@/app/site/components/jellyfin";
-import { radarrApi } from "@/app/site/components/radarr";
-import { piholeApi } from "@/app/site/components/pihole";
-import { seerrApi } from "@/app/site/components/seerr";
-import { sonarrApi } from "@/app/site/components/sonarr";
-import { welcome } from "@/app/site/components/welcome";
-import { stats } from "@/app/site/components/stats";
+import TopBar from "@/app/components/dashboard";
+import { gitHubApi } from "@/app/web/components/github";
+import { jellyApi } from "@/app/web/components/jellyfin";
+import { radarrApi } from "@/app/web/components/radarr";
+import { piholeApi } from "@/app/web/components/pihole";
+import { seerrApi } from "@/app/web/components/seerr";
+import { sonarrApi } from "@/app/web/components/sonarr";
+import { stats } from "@/app/web/components/stats";
+import { welcome } from "@/app/web/components/welcome";
+import { weatherApi } from "@/app/web/components/weather";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
-
 
 let dashboardData = <></>;
 
@@ -45,15 +51,15 @@ async function makeConfig() {
 
 async function run() {
   try {
-    try{
-      await access(configFile, constants.F_OK,);
+    try {
+      await access(configFile, constants.F_OK);
     } catch (err) {
       console.log(`${configFile} does not exist`);
       await makeConfig();
     }
 
-    try{
-      await access(configFile, constants.R_OK,);
+    try {
+      await access(configFile, constants.R_OK);
     } catch (err) {
       console.log(`${configFile} is not readable`);
       throw new Error((err as Error).message);
@@ -68,8 +74,8 @@ async function run() {
     // console.log(data);
     const yamlData = parse(data);
     if (!yamlData) {
-      console.error("No config found!")
-      throw new Error("No config found!") 
+      console.error("No config found!");
+      throw new Error("No config found!");
     }
 
     const map: Record<string, (config: any, key: number) => Promise<any>> = {
@@ -77,49 +83,19 @@ async function run() {
         return await welcome(key);
       },
       jellyfin: async (config: any, key: number) => {
-        return await jellyApi(
-          config?.apikey,
-          config?.ip,
-          config?.port,
-          config?.config,
-          key,
-        );
+        return await jellyApi(config, key);
       },
       seerr: async (config: any, key: number) => {
-        return await seerrApi(
-          config?.apikey,
-          config?.ip,
-          config?.port,
-          config?.config,
-          key,
-        );
+        return await seerrApi(config, key);
       },
       radarr: async (config: any, key: number) => {
-        return await radarrApi(
-          config?.apikey,
-          config?.ip,
-          config?.port,
-          config?.config,
-          key,
-        );
+        return await radarrApi(config, key);
       },
       sonarr: async (config: any, key: number) => {
-        return await sonarrApi(
-          config?.apikey,
-          config?.ip,
-          config?.port,
-          config?.config,
-          key,
-        );
+        return await sonarrApi(config, key);
       },
       pihole: async (config: any, key: number) => {
-        return await piholeApi(
-          config?.apikey,
-          config?.ip,
-          config?.port,
-          config?.config,
-          key,
-        );
+        return await piholeApi(config, key);
       },
       github: async (config: any, key: number) => {
         return await gitHubApi(config?.apikey, config?.config, key);
@@ -129,10 +105,9 @@ async function run() {
       },
     };
     if (yamlData.config.configversion <= 0) {
-      console.error("Please enter a valid configuration version.")
-      throw new Error("Invalid config version")
+      console.error("Please enter a valid configuration version.");
+      throw new Error("Invalid config version");
     } else if (yamlData?.config?.configversion == 1) {
-      // console.log(yamlData.apps.left)
       if (yamlData.apps.left) {
         const order = Object.keys(yamlData.apps.left);
         let leftKey = 1;
@@ -151,14 +126,12 @@ async function run() {
           }
         }
       }
-      // console.log(yamlData.apps.middle)
       if (yamlData.apps.middle) {
         const order = Object.keys(yamlData.apps.middle);
         let middleKey = 1;
 
         for (const item of order) {
           const config = yamlData.apps.middle[item].widget;
-          // console.log(config);
           const app = config.type;
           if (typeof map[app] == "function" && config) {
             const data = await map[app](config, middleKey);
@@ -191,7 +164,7 @@ async function run() {
         }
       }
     } else {
-      console.error("No compatible config version found!")
+      console.error("No compatible config version found!");
     }
 
     dashboardData = (
@@ -212,8 +185,6 @@ export default async function Home() {
   return (
     <div className="main">
       <TopBar />
-      {/* <p>Loading</p> */}
-      {/* <div className="data">{dashboardData}</div> */}
       <Suspense fallback={<p className="loadingText">Loading...</p>}>
         {run()}
       </Suspense>
