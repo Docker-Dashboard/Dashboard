@@ -1,11 +1,10 @@
 ---
 name: Bug report
 about: Create a report to help us improve
-title: ''
-labels: 'bug'
+title: ""
+labels: "bug"
 assignees: THE-Ink-Master
 type: Bug
-
 ---
 
 **Describe the bug**

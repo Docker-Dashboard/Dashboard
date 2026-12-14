@@ -1,9 +1,15 @@
 import Image from "next/image";
 import { Suspense } from "react";
 
-async function piholeData(apiKey: string, ip: string, port: string, config: any) {
+async function piholeData(
+  apiKey: string,
+  ip: string,
+  port: string | number,
+  isHttp: string,
+  config: string[],
+) {
   try {
-    const sessionRaw = await fetch(`http://${ip}:${port}/api/auth`, {
+    const sessionRaw = await fetch(`${isHttp}://${ip}:${port}/api/auth`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -19,27 +25,25 @@ async function piholeData(apiKey: string, ip: string, port: string, config: any)
     const sessionData = await sessionRaw.json();
     const session = sessionData.session.sid;
 
-    // console.log(sessionData);
-
-    const response = await fetch(`http://${ip}:${port}/api/stats/summary`, {
-      method: "GET",
-      headers: {
-        "X-FTL-SID": session,
-        "Content-Type": "application/json",
-        Accept: "application/json",
+    const response = await fetch(
+      `${isHttp}://${ip}:${port}/api/stats/summary`,
+      {
+        method: "GET",
+        headers: {
+          "X-FTL-SID": session,
+          "Content-Type": "application/json",
+          Accept: "application/json",
+        },
       },
-    });
+    );
 
     if (!response.ok) {
       throw `Api response error ${response.status}`;
     }
 
-    // console.log("Raw server data: ", response);
     const data = await response.json();
 
-    // console.log(data);
-
-    await fetch(`http://${ip}:${port}/api/auth?sid=${session}`, {
+    await fetch(`${isHttp}://${ip}:${port}/api/auth?sid=${session}`, {
       method: "DELETE",
       headers: {
         "X-FTL-SID": session,
@@ -85,8 +89,6 @@ async function piholeData(apiKey: string, ip: string, port: string, config: any)
         ) : null}
       </div>
     );
-    // console.log("Array Content: ", content);
-    // console.log("Sending back: ", dataOut);
     return dataOut;
   } catch (err) {
     return (
@@ -97,20 +99,31 @@ async function piholeData(apiKey: string, ip: string, port: string, config: any)
   }
 }
 
-export async function piholeApi(apiKey: string, ip: string, port: string, config: any, key: number) {
+export async function piholeApi(config: configType, key: number) {
   console.log("Sending api request to PiHole");
   try {
-    if (!apiKey || !ip || !port || !config || !key) {
-      console.log("invalid input data");
-      console.log(!apiKey);
-      console.log(!ip);
-      console.log(!port);
-      console.log(!config);
-      console.log(!key);
-      return;
+    if (!config.apikey || !config.ip || !config.config || !key) {
+      console.log("invalid input data for Pi-Hole");
+      const missingInput: string[] = [];
+      if (!config.apikey) {
+        missingInput.push("No apikey");
+      }
+      if (!config.ip) {
+        missingInput.push("No IP address");
+      }
+      if (!config.config) {
+        missingInput.push("No config");
+      }
+      if (key === undefined || key === null) {
+        missingInput.push("Error 500: No key value");
+      }
+      console.log(missingInput);
+      throw new Error(`Missing Input: ${missingInput}`);
     }
+    const port = config.port ? config.port : "80";
+    const isHttp = config?.https ? "https" : "http";
     return (
-      <a key={key} href={`http://${ip}:${port}/admin`}>
+      <a key={key} href={`${isHttp}://${config.ip}:${port}/admin`}>
         <div className="dashboardBoxPiHole">
           <div className="dashboardBoxPiHoleInfo">
             <div className="dashboardBoxPiHoleIcon">
@@ -127,7 +140,7 @@ export async function piholeApi(apiKey: string, ip: string, port: string, config
             </div>
           </div>
           <Suspense fallback={<p className="loadingText">Loading...</p>}>
-            {piholeData(apiKey, ip, port, config)}
+            {piholeData(config.apikey, config.ip, port, isHttp, config.config)}
           </Suspense>
         </div>
       </a>

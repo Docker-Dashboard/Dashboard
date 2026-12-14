@@ -1,25 +1,28 @@
 import Image from "next/image";
 import { Suspense } from "react";
 
-async function jellyfinData(apiKey: string, ip: string, port: string, config: any) {
+async function jellyfinData(
+  apiKey: string,
+  ip: string,
+  port: string | number,
+  isHttp: string,
+  config: string[],
+) {
   try {
-    const response = await fetch(`http://${ip}:${port}/Items/Counts`, {
+    const response = await fetch(`${isHttp}://${ip}:${port}/Items/Counts`, {
       method: "GET",
       headers: {
-        Authorization: `MediaBrowser Token="${apiKey}"`,
-        "Content-Type": "application/json",
+        Authorization: `MediaBrowser Token=${apiKey}`,
         Accept: "application/json",
       },
     });
 
     if (!response.ok) {
+      console.log("Raw server data: ", response);
       throw `Api response error ${response.status}`;
     }
 
-    // console.log("Raw server data: ", response);
     const data = await response.json();
-
-    // console.log(data);
 
     const movies = config.includes("movies");
     const series = config.includes("series");
@@ -94,20 +97,31 @@ async function jellyfinData(apiKey: string, ip: string, port: string, config: an
   }
 }
 
-export async function jellyApi(apiKey: string, ip: string, port: string, config: any, key: number) {
+export async function jellyApi(config: configType, key: number) {
   console.log("Sending api request to Jellyfin");
   try {
-    if (!apiKey || !ip || !port || !config || !key) {
-      console.log("invalid input data");
-      console.log(!apiKey);
-      console.log(!ip);
-      console.log(!port);
-      console.log(!config);
-      console.log(!key);
-      return;
+    if (!config.apikey || !config.ip || !config.config || !key) {
+      console.log("invalid input data for Jellyfin");
+      const missingInput: string[] = [];
+      if (!config.apikey) {
+        missingInput.push("No apikey");
+      }
+      if (!config.ip) {
+        missingInput.push("No IP address");
+      }
+      if (!config.config) {
+        missingInput.push("No config");
+      }
+      if (key === undefined || key === null) {
+        missingInput.push("Error 500: No key value");
+      }
+      console.log(missingInput);
+      throw new Error(`Missing Input: ${missingInput}`);
     }
+    const port = config.port ? config.port : "8096";
+    const isHttp = config?.https ? "https" : "http";
     return (
-      <a key={key} href={`http://${ip}:${port}`}>
+      <a key={key} href={`${isHttp}://${config.ip}:${port}`}>
         <div className="dashboardBoxJellyfin">
           <div className="dashboardBoxJellyfinInfo">
             <div className="dashboardBoxJellyfinIcon">
@@ -124,7 +138,13 @@ export async function jellyApi(apiKey: string, ip: string, port: string, config:
             </div>
           </div>
           <Suspense fallback={<p className="loadingText">Loading...</p>}>
-            {jellyfinData(apiKey, ip, port, config)}
+            {jellyfinData(
+              config.apikey,
+              config.ip,
+              port,
+              isHttp,
+              config.config,
+            )}
           </Suspense>
         </div>
       </a>

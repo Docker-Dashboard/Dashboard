@@ -26,7 +26,8 @@
 .dashboardBoxGitHub,
 .dashboardBoxRadarr,
 .dashboardBoxSonarr,
-.dashboardBoxStats {
+.dashboardBoxStats,
+.dashboardBoxWeather {
   align-items: center;
   background-color: #28282877;
   border-radius: 10px;
@@ -51,7 +52,8 @@
 .dashboardBoxGitHubName,
 .dashboardBoxRadarrName,
 .dashboardBoxSonarrName,
-.dashboardBoxStatsName {
+.dashboardBoxStatsName,
+.dashboardBoxWeatherName {
   font-size: clamp(3.5px, 3.2vh, 35px);
 }
 
@@ -62,7 +64,8 @@
 .dashboardDataGitHubContent,
 .dashboardDataRadarrContent,
 .dashboardDataSonarrContent,
-.dashboardDataStatsContent {
+.dashboardDataStatsContent,
+.dashboardDataWeatherContent {
   /* align-items: flex-start; */
   display: flex;
   flex-direction: row;
@@ -88,7 +91,8 @@
 .dashboardBoxGitHubInfo,
 .dashboardBoxRadarrInfo,
 .dashboardBoxSonarrInfo,
-.dashboardBoxStatsInfo {
+.dashboardBoxStatsInfo,
+.dashboardBoxWeatherInfo {
   /* align-items: flex-start; */
   display: flex;
   flex-direction: row;
