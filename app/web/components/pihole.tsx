@@ -4,9 +4,9 @@ import { Suspense } from "react";
 async function piholeData(
   apiKey: string,
   ip: string,
-  port: string,
+  port: string | number,
   isHttp: string,
-  config: any,
+  config: string[],
 ) {
   try {
     const sessionRaw = await fetch(`${isHttp}://${ip}:${port}/api/auth`, {
@@ -99,16 +99,26 @@ async function piholeData(
   }
 }
 
-export async function piholeApi(config: any, key: number) {
+export async function piholeApi(config: configType, key: number) {
   console.log("Sending api request to PiHole");
   try {
     if (!config.apikey || !config.ip || !config.config || !key) {
-      console.log("invalid input data");
-      console.log(!config.apikey);
-      console.log(!config.ip);
-      console.log(!config.config);
-      console.log(!key);
-      return;
+      console.log("invalid input data for Pi-Hole");
+      const missingInput: string[] = [];
+      if (!config.apikey) {
+        missingInput.push("No apikey");
+      }
+      if (!config.ip) {
+        missingInput.push("No IP address");
+      }
+      if (!config.config) {
+        missingInput.push("No config");
+      }
+      if (key === undefined || key === null) {
+        missingInput.push("Error 500: No key value");
+      }
+      console.log(missingInput);
+      throw new Error(`Missing Input: ${missingInput}`);
     }
     const port = config.port ? config.port : "80";
     const isHttp = config?.https ? "https" : "http";
@@ -130,7 +140,7 @@ export async function piholeApi(config: any, key: number) {
             </div>
           </div>
           <Suspense fallback={<p className="loadingText">Loading...</p>}>
-            {piholeData(config.apiKey, config.ip, port, isHttp, config)}
+            {piholeData(config.apikey, config.ip, port, isHttp, config.config)}
           </Suspense>
         </div>
       </a>

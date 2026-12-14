@@ -1,14 +1,20 @@
 import { Suspense } from "react";
 import { StatsData } from "@/app/web/components/stats-client";
 
-export async function stats(config: any, key: number) {
+export async function stats(config: configType, key: number) {
   console.log("Getting host stats");
   try {
-    if (!config || !key) {
+    if (!config.config || !key) {
       console.log("invalid input data");
-      console.log(!config);
-      console.log(!key);
-      return;
+      const missingInput: string[] = [];
+      if (!config.config) {
+        missingInput.push("No config");
+      }
+      if (key === undefined || key === null) {
+        missingInput.push("Error 500: No key value");
+      }
+      console.log(missingInput);
+      throw new Error(`Missing Input: ${missingInput}`);
     }
     return (
       <div key={key} className="dashboardBoxStats">
@@ -18,7 +24,7 @@ export async function stats(config: any, key: number) {
           </div>
         </div>
         <Suspense fallback={<p className="loadingText">Loading...</p>}>
-          <StatsData config={config} />
+          <StatsData config={config.config} />
         </Suspense>
       </div>
     );

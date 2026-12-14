@@ -4,9 +4,9 @@ import { Suspense } from "react";
 async function jellyfinData(
   apiKey: string,
   ip: string,
-  port: string,
+  port: string | number,
   isHttp: string,
-  config: any,
+  config: string[],
 ) {
   try {
     const response = await fetch(`${isHttp}://${ip}:${port}/Items/Counts`, {
@@ -97,17 +97,26 @@ async function jellyfinData(
   }
 }
 
-export async function jellyApi(config: any, key: number) {
+export async function jellyApi(config: configType, key: number) {
   console.log("Sending api request to Jellyfin");
   try {
-    console.log(config);
     if (!config.apikey || !config.ip || !config.config || !key) {
-      console.log("invalid input data");
-      console.log(!config.apikey);
-      console.log(!config.ip);
-      console.log(!config.config);
-      console.log(!key);
-      return;
+      console.log("invalid input data for Jellyfin");
+      const missingInput: string[] = [];
+      if (!config.apikey) {
+        missingInput.push("No apikey");
+      }
+      if (!config.ip) {
+        missingInput.push("No IP address");
+      }
+      if (!config.config) {
+        missingInput.push("No config");
+      }
+      if (key === undefined || key === null) {
+        missingInput.push("Error 500: No key value");
+      }
+      console.log(missingInput);
+      throw new Error(`Missing Input: ${missingInput}`);
     }
     const port = config.port ? config.port : "8096";
     const isHttp = config?.https ? "https" : "http";

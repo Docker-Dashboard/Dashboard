@@ -33,7 +33,6 @@ export function StatsData({ config }: configProps) {
       setMemTotalDisplayed(memTotalDisplayed);
       setMem(memUsed);
       setMemTotal(memTot);
-      // console.log(data);
     };
 
     fetchData();
@@ -41,42 +40,30 @@ export function StatsData({ config }: configProps) {
     return () => clearInterval(interval);
   }, []);
 
-  try {
-    const processor = config.includes("cpu");
-    const memory = config.includes("memory");
+  const processor = config.includes("cpu");
+  const memory = config.includes("memory");
 
-    const dataOut = (
-      <div className="dashboardDataStatsContent">
-        {processor ? (
-          <div className="dashboardDataStatsBox">
-            <p className="dashboardDataStatsCpu">CPU = {cpu}%</p>
-            <progress
-              className="progressBarCpu"
-              value={cpu}
-              max={100}
-            ></progress>
-          </div>
-        ) : null}
-        {memory ? (
-          <div className="dashboardDataStatsBox">
-            <p className="dashboardDataStats">
-              Memory = {memUsedDisplayed}GB / {memTotalDisplayed}GB
-            </p>
-            <progress
-              className="progressBarMemory"
-              value={mem}
-              max={memTotal}
-            ></progress>
-          </div>
-        ) : null}
-      </div>
-    );
-    return dataOut;
-  } catch (err) {
-    return (
-      <div className="dashboardDataStatsContent">
-        <p className="dashboardDataStats">{"" + err}</p>
-      </div>
-    );
-  }
+  const dataOut = (
+    <div className="dashboardDataStatsContent">
+      {processor ? (
+        <div className="dashboardDataStatsBox">
+          <p className="dashboardDataStatsCpu">CPU = {cpu}%</p>
+          <progress className="progressBarCpu" value={cpu} max={100}></progress>
+        </div>
+      ) : null}
+      {memory ? (
+        <div className="dashboardDataStatsBox">
+          <p className="dashboardDataStats">
+            Memory = {memUsedDisplayed}GB / {memTotalDisplayed}GB
+          </p>
+          <progress
+            className="progressBarMemory"
+            value={mem}
+            max={memTotal}
+          ></progress>
+        </div>
+      ) : null}
+    </div>
+  );
+  return dataOut;
 }

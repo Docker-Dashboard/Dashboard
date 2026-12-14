@@ -1,4 +1,4 @@
-import { Suspense } from "react";
+import { ReactNode, Suspense, JSX } from "react";
 import { unstable_noStore } from "next/cache";
 import {
   readFile,
@@ -55,6 +55,7 @@ async function run() {
       await access(configFile, constants.F_OK);
     } catch (err) {
       console.log(`${configFile} does not exist`);
+      console.log(err);
       await makeConfig();
     }
 
@@ -62,14 +63,14 @@ async function run() {
       await access(configFile, constants.R_OK);
     } catch (err) {
       console.log(`${configFile} is not readable`);
-      throw new Error((err as Error).message);
+      throw err;
     }
 
     const data = await readFile(configFile, "utf-8");
 
-    const leftData: any = [];
-    const middleData: any = [];
-    const rightData: any = [];
+    const leftData: ReactNode[] = [];
+    const middleData: ReactNode[] = [];
+    const rightData: ReactNode[] = [];
 
     // console.log(data);
     const yamlData = parse(data);
@@ -78,30 +79,36 @@ async function run() {
       throw new Error("No config found!");
     }
 
-    const map: Record<string, (config: any, key: number) => Promise<any>> = {
-      welcome: async (key: number) => {
+    const map: Record<
+      string,
+      (config: configType, key: number) => Promise<JSX.Element>
+    > = {
+      welcome: async (_config, key: number) => {
         return await welcome(key);
       },
-      jellyfin: async (config: any, key: number) => {
+      jellyfin: async (config: configType, key: number) => {
         return await jellyApi(config, key);
       },
-      seerr: async (config: any, key: number) => {
+      seerr: async (config: configType, key: number) => {
         return await seerrApi(config, key);
       },
-      radarr: async (config: any, key: number) => {
+      radarr: async (config: configType, key: number) => {
         return await radarrApi(config, key);
       },
-      sonarr: async (config: any, key: number) => {
+      sonarr: async (config: configType, key: number) => {
         return await sonarrApi(config, key);
       },
-      pihole: async (config: any, key: number) => {
+      pihole: async (config: configType, key: number) => {
         return await piholeApi(config, key);
       },
-      github: async (config: any, key: number) => {
-        return await gitHubApi(config?.apikey, config?.config, key);
+      github: async (config: configType, key: number) => {
+        return await gitHubApi(config, key);
       },
-      stats: async (config: any, key: number) => {
-        return await stats(config?.config, key);
+      stats: async (config: configType, key: number) => {
+        return await stats(config, key);
+      },
+      weather: async (config: configType, key: number) => {
+        return await weatherApi(config, key);
       },
     };
     if (yamlData.config.configversion <= 0) {

@@ -3,3 +3,5 @@ build
 coverage
 .next
 config
+node_modules
+next-env.d.ts

@@ -4,9 +4,9 @@ import { Suspense } from "react";
 async function sonarrData(
   apiKey: string,
   ip: string,
-  port: string,
+  port: string | number,
   isHttp: string,
-  config: any,
+  config: string[],
 ) {
   try {
     const missing = await fetch(
@@ -85,16 +85,26 @@ async function sonarrData(
   }
 }
 
-export async function sonarrApi(config: any, key: number) {
+export async function sonarrApi(config: configType, key: number) {
   console.log("Sending api request to Sonarr");
   try {
     if (!config.apikey || !config.ip || !config.config || !key) {
       console.log("invalid input data");
-      console.log(!config.apikey);
-      console.log(!config.ip);
-      console.log(!config.config);
-      console.log(!key);
-      return;
+      const missingInput: string[] = [];
+      if (!config.apikey) {
+        missingInput.push("No apikey");
+      }
+      if (!config.ip) {
+        missingInput.push("No IP address");
+      }
+      if (!config.config) {
+        missingInput.push("No config");
+      }
+      if (key === undefined || key === null) {
+        missingInput.push("Error 500: No key value");
+      }
+      console.log(missingInput);
+      throw new Error(`Missing Input: ${missingInput}`);
     }
     const port = config.port ? config.port : "8989";
     const isHttp = config?.https ? "https" : "http";
@@ -116,7 +126,7 @@ export async function sonarrApi(config: any, key: number) {
             </div>
           </div>
           <Suspense fallback={<p className="loadingText">Loading...</p>}>
-            {sonarrData(config.apiKey, config.ip, port, isHttp, config)}
+            {sonarrData(config.apikey, config.ip, port, isHttp, config.config)}
           </Suspense>
         </div>
       </a>

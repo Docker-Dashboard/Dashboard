@@ -1,22 +1,15 @@
 import { Suspense } from "react";
-import {
-  CategoryScale,
-  Chart,
-  LinearScale,
-  LineController,
-  LineElement,
-  PointElement,
-} from "chart.js";
-import { Canvas } from "skia-canvas";
-import fsp from "node:fs/promises";
 
 // https://open-meteo.com/en/docs?timezone=auto&hourly=temperature_2m,rain&current=temperature_2m,rain,showers,snowfall
 
-async function weatherData(config: any) {
+async function weatherData(config: configType) {
   try {
     const TZ = process.env.TZ;
     if (!TZ) {
-      return "Timezone not found";
+      throw new Error("Timezone not found");
+    }
+    if (!config.latitude || !config.longitude) {
+      throw new Error("Longitude or Latitude not found");
     }
     const time = encodeURIComponent(TZ);
     const long = config.longitude;
@@ -39,35 +32,9 @@ async function weatherData(config: any) {
 
     const data = await missing.json();
 
-    Chart.register([
-      CategoryScale,
-      LineController,
-      LineElement,
-      LinearScale,
-      PointElement,
-    ]);
-    const canvas = new Canvas(400, 300);
-    const chart = new Chart(
-      canvas as any, // TypeScript needs "as any" here
-      {
-        type: "line",
-        data: {
-          // labels: ["Red", "Blue", "Yellow", "Green", "Purple", "Orange"],
-          datasets: [
-            {
-              label: "Temperature",
-              data: data.temperature_2m,
-              borderColor: "red",
-            },
-          ],
-        },
-      },
-    );
-    const pngBuffer = await canvas.toBuffer("png", { matte: "white" });
-
     const dataOut = (
       <div className="dashboardDataWeatherContent">
-        <p className="dashboardDataRadarr">midday</p>
+        <p className="dashboardDataRadarr">{data}</p>
       </div>
     );
     return dataOut;
@@ -80,14 +47,20 @@ async function weatherData(config: any) {
   }
 }
 
-export async function weatherApi(config: any, key: number) {
+export async function weatherApi(config: configType, key: number) {
   console.log("Sending api request to Weather");
   try {
     if (!config || !key) {
       console.log("invalid input data");
-      console.log(!config);
-      console.log(!key);
-      return;
+      const missingInput: string[] = [];
+      if (!config.config) {
+        missingInput.push("No config");
+      }
+      if (key === undefined || key === null) {
+        missingInput.push("Error 500: No key value");
+      }
+      console.log(missingInput);
+      throw new Error(`Missing Input: ${missingInput}`);
     }
     return (
       <a key={key}>
