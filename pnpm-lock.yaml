@@ -209,8 +209,8 @@ importers:
   .:
     dependencies:
       chart.js:
-        specifier: ^4.6.3
-        version: 4.6.3
+        specifier: ^4.6.4
+        version: 4.6.4
       next:
         specifier: ^16.5.1
         version: 16.5.1(@babel/core@7.29.19)(@types/node@26.6.12)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
@@ -1220,8 +1220,8 @@ packages:
   caniuse-lite@1.0.30001833:
     resolution: {integrity: sha512-XJcnnYFV24XmwtjzSWuL0kXxIzVT7o7V3FQevoF/jfMn4AYLhr3FGXAzUwyS82mXyVW6X9i9rb4SgB/jUPPYFA==}
 
-  chart.js@4.6.3:
-    resolution: {integrity: sha512-KbF9XJ3USE/eqhh5yNJh5fNIu/yDtVabYaNk2SueG86wpmN4XPAp+EAiOsTMQWdvnhUEDfvqd3RJuM37cWEKXg==}
+  chart.js@4.6.4:
+    resolution: {integrity: sha512-gY/VvLgTTN1lLn3CPDjkaNp3SGj8rYbE0mQy3DAGJO4Gi8wyRz3045j8srUntjZpJCwErHBJ/bww1X9OGnZdAQ==}
     engines: {pnpm: '>=12'}
 
   client-only@0.0.1:
@@ -3226,7 +3226,7 @@ snapshots:
 
   caniuse-lite@1.0.30001833: {}
 
-  chart.js@4.6.3:
+  chart.js@4.6.4:
     dependencies:
       '@kurkle/color': 0.6.6
 
